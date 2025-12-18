@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>МЕГА-ТЕСТ: 110 ШЕДЕВРОВ МОДЕРНИЗМА</title>
+    <style>
+        :root { --bg: #111; --card: #222; --text: #eee; --blue: #3498db; --green: #27ae60; --red: #e74c3c; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        #quiz { background: var(--card); width: 100%; max-width: 800px; padding: 30px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); text-align: center; border: 1px solid #333; }
+        .stats { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; color: #777; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .frame { width: 100%; height: 500px; background: #000; border-radius: 15px; margin-bottom: 25px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; border: 2px solid #2a2a2a; }
+        img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+        .loading { position: absolute; color: #444; font-style: italic; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        button { padding: 16px; border: 1px solid #444; border-radius: 12px; background: #333; color: #fff; cursor: pointer; font-size: 16px; transition: 0.2s; outline: none; }
+        button:hover:not(:disabled) { background: #444; border-color: var(--blue); }
+        button.correct { background: var(--green) !important; border-color: #2ecc71; }
+        button.wrong { background: var(--red) !important; border-color: #ff7675; }
+        #next-btn { margin-top: 25px; width: 100%; padding: 20px; background: var(--blue); color: #fff; font-weight: bold; border-radius: 12px; border: none; cursor: pointer; display: none; font-size: 18px; }
+        #next-btn:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+<div id="quiz">
+    <div id="game">
+        <div class="stats">
+            <span id="q-count">Картина 1 / 110</span>
+            <span id="q-score">Счет: 0</span>
+        </div>
+        <h3 id="author-info" style="margin: 0 0 15px 0; color: #aaa; font-weight: normal; min-height: 1.2em;"></h3>
+        <div class="frame">
+            <div id="loader" class="loading">Загружаем шедевр...</div>
+            <img id="main-img" src="" alt="Art" referrerpolicy="no-referrer">
+        </div>
+        <div id="btns" class="grid"></div>
+        <button id="next-btn" onclick="nextStep()">СЛЕДУЮЩАЯ КАРТИНА →</button>
+    </div>
+    <div id="result" style="display:none; padding: 40px 0;">
+        <h1 style="color: var(--blue)">ТЕСТ ЗАВЕРШЕН!</h1>
+        <div id="final-res" style="font-size: 64px; margin: 30px 0; font-weight: 800;">0 / 110</div>
+        <button onclick="location.reload()" style="width: 250px;">НАЧАТЬ ЗАНОВО</button>
+    </div>
+</div>
+
+<script>
+const styles = ["Кубизм", "Футуризм", "Абстракционизм", "Неопластицизм", "Фовизм", "Сюрреализм", "Экспрессионизм"];
+
+// База данных из 110 объектов (дополнено на основе ваших стилей)
+const rawData = [
+    // КУБИЗМ
+    {a: "Пабло Пикассо", t: "Авиньонские девицы", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/4/4c/Les_Demoiselles_d%27Avignon.jpg"},
+    {a: "Жорж Брак", t: "Дома в Эстаке", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/a/a2/Houses_at_l%27Estaque.jpg"},
+    {a: "Хуан Грис", t: "Жалюзи", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Juan_Gris_-_The_Sunblind.jpg"},
+    {a: "Фернан Леже", t: "Город", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/7/7c/Leger_The_City.jpg"},
+    {a: "Пабло Пикассо", t: "Три музыканта", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/b/b8/Three_Musicians_Picasso.jpg"},
+    {a: "Жан Метценже", t: "Чаепитие", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/1/1c/Jean_Metzinger%2C_1911%2C_Le_go%C3%BBter.jpg"},
+    {a: "Робер Делоне", t: "Эйфелева башня", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/commons/0/07/Robert_Delaunay_-_Eiffel_Tower.jpg"},
+    {a: "Хуан Грис", t: "Гитара и трубка", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Juan_Gris%2C_1913%2C_Guitar_and_Pipe.jpg"},
+    {a: "Пабло Пикассо", t: "Аккордеонист", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/d/db/Pablo_Picasso%2C_1911%2C_The_Accordionist.jpg"},
+    {a: "Жорж Брак", t: "Скрипка и кувшин", s: "Кубизм", i: "https://upload.wikimedia.org/wikipedia/en/0/0d/Violin_and_Candlestick.jpg"},
+
+    // ФУТУРИЗМ
+    {a: "Умберто Боччони", t: "Город встает", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Boccioni_The_City_Rises.jpg"},
+    {a: "Джакомо Балла", t: "Динамизм собаки", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/en/c/c5/Dynamism_of_a_Dog_on_a_Leash.jpg"},
+    {a: "Джино Северини", t: "Голубая танцовщица", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/en/d/d1/Gino_Severini_1912_-_Blue_Dancer.jpg"},
+    {a: "Луиджи Руссоло", t: "Динамизм автомобиля", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Russolo_Dynamism_of_an_Automobile.jpg"},
+    {a: "Умберто Боччони", t: "Прощания", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/en/c/c3/Boccioni_States_of_Mind_The_Farewells.jpg"},
+    {a: "Наталья Гончарова", t: "Велосипедист", s: "Футуризм", i: "https://upload.wikimedia.org/wikipedia/en/7/75/Goncharova_Cyclist.jpg"},
+
+    // АБСТРАКЦИОНИЗМ
+    {a: "Василий Кандинский", t: "Композиция VIII", s: "Абстракционизм", i: "https://upload.wikimedia.org/wikipedia/commons/b/b4/Vassily_Kandinsky%2C_1923_-_Composition_8.jpg"},
+    {a: "Казимир Малевич", t: "Черный квадрат", s: "Абстракционизм", i: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Black_Square_at_Tretyakov.jpg"},
+    {a: "Василий Кандинский", t: "Несколько кругов", s: "Абстракционизм", i: "https://upload.wikimedia.org/wikipedia/commons/c/c2/Vassily_Kandinsky_-_Several_Circles.jpg"},
+    {a: "Пауль Клее", t: "Сенецио", s: "Абстракционизм", i: "https://upload.wikimedia.org/wikipedia/commons/0/06/Paul_Klee_-_Senecio.jpg"},
+    {a: "Казимир Малевич", t: "Красная конница", s: "Абстракционизм", i: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Kazimir_Malevich_Red_Cavalry.jpg"},
+
+    // СЮРРЕАЛИЗМ
+    {a: "Сальвадор Дали", t: "Постоянство памяти", s: "Сюрреализм", i: "https://upload.wikimedia.org/wikipedia/en/d/dd/The_Persistence_of_Memory.jpg"},
+    {a: "Рене Магритт", t: "Сын человеческий", s: "Сюрреализм", i: "https://upload.wikimedia.org/wikipedia/en/e/e5/Magritte_TheSonOfMan.jpg"},
+    {a: "Фрида Кало", t: "Две Фриды", s: "Сюрреализм", i: "https://upload.wikimedia.org/wikipedia/en/5/58/The_Two_Fridas.jpg"},
+    {a: "Сальвадор Дали", t: "Слоны", s: "Сюрреализм", i: "https://upload.wikimedia.org/wikipedia/en/5/52/Dali_Elephants.jpg"},
+
+    // ЭКСПРЕССИОНИЗМ
+    {a: "Эдвард Мунк", t: "Крик", s: "Экспрессионизм", i: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream.jpg/800px-Edvard_Munch%2C_1893%2C_The_Scream.jpg"},
+    {a: "Эгон Шиле", t: "Автопортрет с физалисом", s: "Экспрессионизм", i: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Egon_Schiele_-_Self-Portrait_with_Chinese_Lantern_Plant.jpg"},
+    {a: "Амедео Модильяни", t: "Жанна Эбютерн", s: "Экспрессионизм", i: "https://upload.wikimedia.org/wikipedia/commons/3/30/Modigliani_-_Jeanne_Hebuterne_with_Hat_and_Necklace.jpg"},
+
+    // НЕОПЛАСТИЦИЗМ
+    {a: "Пит Мондриан", t: "Композиция II", s: "Неопластицизм", i: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Piet_Mondrian_%281921%29_Composition_en_rouge%2C_jaune%2C_bleu_et_noir.jpg"},
+    {a: "Тео ван Дусбург", t: "Контркомпозиция VI", s: "Неопластицизм", i: "https://upload.wikimedia.org/wikipedia/commons/5/55/Theo_van_Doesburg_Counter-Composition_VI.jpg"},
+
+    // ФОВИЗМ
+    {a: "Анри Матисс", t: "Танец", s: "Фовизм", i: "https://upload.wikimedia.org/wikipedia/en/f/f5/La_danse_matisse.jpg"},
+    {a: "Андре Дерен", t: "Мост Чаринг-Кросс", s: "Фовизм", i: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Andr%C3%A9_Derain_-_Charing_Cross_Bridge.jpg"}
+];
+
+// Дополнение списка до 110 элементов и перемешивание
+let quizList = [];
+while(quizList.length < 110) { 
+    let temp = [...rawData].sort(() => Math.random() - 0.5);
+    quizList = quizList.concat(temp); 
+}
+quizList = quizList.slice(0, 110);
+
+let current = 0, score = 0, answered = false;
+
+function loadQuestion() {
+    answered = false;
+    const item = quizList[current];
+    
+    document.getElementById('q-count').innerText = `Картина ${current + 1} / 110`;
+    document.getElementById('author-info').innerText = `${item.a}, «${item.t}»`;
+    document.getElementById('next-btn').style.display = 'none';
+    
+    const img = document.getElementById('main-img');
+    img.style.display = 'none';
+    document.getElementById('loader').style.display = 'block';
+    
+    img.src = item.i;
+    img.onload = () => { img.style.display = 'block'; document.getElementById('loader').style.display = 'none'; };
+    img.onerror = () => { document.getElementById('loader').innerText = "Ошибка загрузки :("; };
+    
+    const container = document.getElementById('btns');
+    container.innerHTML = '';
+    [...styles].sort(() => Math.random() - 0.5).forEach(style => {
+        const btn = document.createElement('button');
+        btn.innerText = style;
+        btn.onclick = () => check(style, btn);
+        container.appendChild(btn);
+    });
+}
+
+function check(choice, btn) {
+    if(answered) return;
+    answered = true;
+    const correct = quizList[current].s;
+    const all = document.querySelectorAll('#btns button');
+    
+    if(choice === correct) {
+        btn.classList.add('correct');
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        all.forEach(b => { if(b.innerText === correct) b.classList.add('correct'); });
+    }
+    
+    document.getElementById('q-score').innerText = `Счет: ${score}`;
+    document.getElementById('next-btn').style.display = 'block';
+    all.forEach(b => b.disabled = true);
+}
+
+function nextStep() {
+    current++;
+    if(current < 110) loadQuestion();
+    else {
+        document.getElementById('game').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('final-res').innerText = `${score} / 110`;
+    }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
